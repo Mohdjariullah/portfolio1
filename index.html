@@ -34,6 +34,11 @@
 			<a href="#skills">Skills</a>
 			<a href="#projects">Projects</a>
 		</nav>
+		<div class="search" id="search" role="search" hidden>
+			<input id="search-in" type="text" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" aria-label="Search this site" placeholder="Search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+			<kbd aria-hidden="true">Ctrl K</kbd>
+			<ul id="search-list" role="listbox" aria-label="Results" hidden></ul>
+		</div>
 		<div class="switch-wrapper">
 			<span class="moon" aria-hidden="true"></span>
 			<button id="switch" type="button" role="switch" aria-checked="false" aria-label="Night mode"></button>
@@ -42,6 +47,7 @@
 	</header>
 
 	<main>
+	<canvas class="texture" id="texture" aria-hidden="true"></canvas>
 	<section class="intro">
 		<div class="intro_text">
 			<p class="intro_hello">Yo! <span class="emoji wave-hand" aria-hidden="true"></span></p>
@@ -80,7 +86,9 @@
 		<h2 class="section_title">Background</h2>
 		<div class="section_content">
 			<p>As a kid I took things apart and pretended to know how to put them back together. These days I put them back together for a living.</p>
-			<p>In 2024 I co-founded AIdaptics with Asif Ahmed. Asif runs the company, I own architecture and engineering. So far that means 20 projects shipped and more than 400 automations running, most of them while everyone is asleep.</p>
+			<p>In 2025 I co-founded AIdaptics with <a class="link" href="https://x.com/reyanbuilds" target="_blank" rel="noopener">Asif Ahmed</a>. Asif runs the company, I own architecture and engineering. So far that means 20 projects shipped and more than 400 automations running, most of them while everyone is asleep.</p>
+			<p>Most of my clients are info creators and growth operators. They usually find me when the business has outgrown its systems: the work still gets done, but by hand, and it takes forever. I rebuild the systems so they scale. After that my clients stop worrying about operations and go back to what they are best at, the marketing.</p>
+			<p>In two years in the info space, I have helped creators and growth operators generate <mark>over $4 million</mark>.</p>
 			<p>I care about two things: the system must not break, and every number must be correct. If a person is copying data between two tools, that is a missing integration, not a job.</p>
 			<p>Away from the keyboard I read books (mostly for the pictures) and go on adventures (to the fridge and back).</p>
 			<a class="status" href="mailto:jariullah@aidaptics.com">
@@ -273,6 +281,6 @@
 
 	<a id="top-button" href="#top" aria-label="Back to top"><img src="images/finger-up-emoji-clipart-21.png" alt="" width="38" height="38"></a>
 
-	<script src="script.js" defer></script>
+	<script type="module" src="script.js"></script>
 </body>
 </html>
