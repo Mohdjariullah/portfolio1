@@ -87,8 +87,11 @@ const index = [
     words: text(el, '.project_kicker') + ' ' + text(el, '.tags'),
     run: () => {
       el.classList.remove('waiting');
+      // Open at full height straight away, or the page is still too short to scroll all the way there.
+      el.classList.add('at-once');
       el.open = true;
       goTo(el);
+      el.classList.remove('at-once');
       el.querySelector('summary').focus({ preventScroll: true });
     },
   })),
