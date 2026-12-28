@@ -207,38 +207,56 @@ main { position: relative; }
 
 mark { padding: 0 .3em; background: var(--yellow); color: #131417; }
 
-.switch-wrapper { display: flex; align-items: center; gap: 10px; }
-.moon, .sun { width: 17px; height: 17px; background: center / contain no-repeat; }
-.moon { background-image: url(images/moon.png); }
-.sun { background-image: url(images/white_sun_with_rays.png); }
-.night .moon { background-image: url(images/moon-white.svg); }
-.night .sun { background-image: url(images/sun-white.svg); }
+/* Day and night: a moon on the left, a sun on the right. At night the moon has
+   covered the sun. eclipse.js plays what happens in between. */
 
 #switch {
 	position: relative;
-	width: 46px;
-	height: 26px;
+	flex: none;
+	width: 66px;
+	height: 32px;
 	padding: 0;
 	border: 0;
-	border-radius: 26px;
-	background: #7a7d87;
+	border-radius: 32px;
+	background: #e8ecf2;
+	box-shadow: inset 0 2px 5px rgb(38 50 72 / .26), inset 0 -1px 1px #fff;
 	cursor: pointer;
 }
-#switch::before { content: ''; position: absolute; inset: -10px; }
-#switch::after {
-	content: '';
-	position: absolute;
-	top: 3px;
-	left: 3px;
-	width: 20px;
-	height: 20px;
-	border-radius: 20px;
-	background: #fff;
-	transition: transform .35s var(--ease);
+#switch::before { content: ''; position: absolute; inset: -8px; }
+#switch:focus-visible { border-radius: 32px; }
+.sun, .moon { position: absolute; top: 4px; width: 24px; height: 24px; border-radius: 50%; }
+.sun {
+	right: 4px;
+	background: radial-gradient(#fffdf0 25%, #fff0b0 62%, #ffd95a);
+	box-shadow: 0 0 9px 2px rgb(255 205 70 / .6);
 }
-/* The knob sits on the moon side at night. */
-html:not(.night) #switch::after { transform: translateX(20px); }
-.night #switch { background: var(--blue); }
+.moon { left: 4px; background: url(images/moon.webp) center / cover; }
+
+.night #switch { background: none; box-shadow: none; }
+.night .sun { visibility: hidden; }
+.night .moon {
+	background: #000;
+	box-shadow: 0 0 0 1.5px #a8977b, 0 0 9px 1px rgb(255 206 130 / .28);
+	transform: translateX(34px);
+}
+#switch.turning > span { visibility: hidden; }
+
+.eclipse { position: fixed; z-index: 30; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+/* A few faint stars at night */
+.night body::before {
+	content: '';
+	position: fixed;
+	z-index: -1;
+	top: 0;
+	left: 0;
+	width: 2px;
+	height: 2px;
+	border-radius: 50%;
+	color: rgb(214 222 240 / .5);
+	box-shadow: 7vw 31vh, 16vw 78vh, 29vw 14vh, 38vw 91vh, 47vw 46vh, 58vw 22vh, 66vw 83vh, 74vw 12vh, 83vw 57vh, 91vw 34vh, 95vw 88vh, 3vw 61vh;
+	pointer-events: none;
+}
 
 /* Intro */
 

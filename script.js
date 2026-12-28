@@ -1,29 +1,38 @@
 const root = document.documentElement;
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Day and night. The new theme spreads out from the switch where supported.
+// Day and night. eclipse.js plays the change. With reduced motion, or without
+// WebGL, the two themes crossfade instead.
 const toggle = document.getElementById('switch');
-const showState = () => toggle.setAttribute('aria-checked', root.classList.contains('night'));
-showState();
+const showState = (night) => toggle.setAttribute('aria-pressed', night);
+showState(root.classList.contains('night'));
 
-toggle.addEventListener('click', () => {
-  const flip = () => {
-    const night = root.classList.toggle('night');
-    showState();
-    try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
-  };
-  if (calm || !document.startViewTransition) return flip();
+const eclipse = calm ? null : import('./eclipse.js').catch(() => null);
+let turning = false;
 
-  const box = toggle.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(flip).ready.then(() => {
-    root.animate(
-      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
-      { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' }
-    );
+async function crossfade(flip) {
+  if (!document.startViewTransition) return flip();
+  const change = document.startViewTransition(flip);
+  change.ready.then(() => {
+    root.animate({ opacity: [0, 1] }, { duration: 450, easing: 'ease', pseudoElement: '::view-transition-new(root)' });
   }).catch(() => {});
+  await change.finished;
+}
+
+toggle.addEventListener('click', async () => {
+  if (turning) return;
+  turning = true;
+  const night = !root.classList.contains('night');
+  const flip = () => root.classList.toggle('night', night);
+  showState(night);
+  try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
+  try {
+    const show = await eclipse;
+    if (!show || !(await show.play(night, flip))) await crossfade(flip);
+  } catch (e) {
+    flip();
+  }
+  turning = false;
 });
 
 // Sections below the fold ease in. They are only hidden here, by the script
