@@ -1,54 +1,53 @@
+const root = document.documentElement;
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// On Click hand emoji will take you to the top of the page
-document.getElementById('top-button').addEventListener('click',function(){
-    window.scrollTo(0,0);
+// Day and night. The new theme spreads out from the switch where supported.
+const toggle = document.getElementById('switch');
+const showState = () => toggle.setAttribute('aria-checked', root.classList.contains('night'));
+showState();
+
+toggle.addEventListener('click', () => {
+  const flip = () => {
+    const night = root.classList.toggle('night');
+    showState();
+    try { localStorage.setItem('theme', night ? 'night' : 'day'); } catch (e) {}
+  };
+  if (calm || !document.startViewTransition) return flip();
+
+  const box = toggle.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(flip).ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }).catch(() => {});
 });
 
-$(window).scroll(function(){
-  var threshold = 208; // number of pixels before bottom of page that you want to start fading
-  var op = (($(document).height() - $(window).height()) - $(window).scrollTop()) / threshold;
-  if( op <= 13 ){
-    $("#top-button").show();
-  } else {
-    $("#top-button").hide();
-  }
-});
-
-
-
-
-// Toggle between DAy and Night Mode
-$('#switch1').on('click', function(){
-  $('body').toggleClass('night')
-})
-
-
-// If user visit after 7 pm in night the body will change the style to night class
-$(document).ready(function(){
-  var date = new Date();
-  var current_time = date.getHours();
-  if (current_time > 19 || current_time < 6)
-    // If time is after 7PM or before 6AM, apply night theme to ‘body’
-    document.body.className = "night";
-  else
-    // Else use ‘day’ theme
-    document.body.className = "";
-});
-
-$(window).load(function() {
-      $("#top-button").hide();
-});
-
-
-// If you hover over the languages I used in project Box it will do fade in animation
-$('.project_used span').on({
-    mouseover: function() {
-        event.preventDefault();
-        $(this).animate({opacity: 0.25});
-    },
-    mouseout: function() {
-        event.preventDefault();
-        $(this).animate({opacity: 1});
+// Sections below the fold ease in. They are only hidden here, by the script
+// that shows them again, so the page is complete without JavaScript.
+if (!calm && 'IntersectionObserver' in window) {
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.remove('waiting');
+      seen.unobserve(entry.target);
     }
-});
+  }, { rootMargin: '0px 0px -8% 0px' });
 
+  document.querySelectorAll('.section_title, .section_content > p, .status, .skills_group, .project').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('reveal', 'waiting');
+    seen.observe(el);
+  });
+}
+
+// The pointing hand shows up once you have scrolled past the intro.
+const topButton = document.getElementById('top-button');
+new IntersectionObserver(([entry]) => {
+  topButton.classList.toggle('shown', !entry.isIntersecting);
+}).observe(document.querySelector('.intro'));
+
+document.getElementById('year').textContent = new Date().getFullYear();
